@@ -83,6 +83,21 @@
       border: 1px solid #ead8aa;
     }
 
+    .reset-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gain-bg);
+      color: var(--gain);
+      border: 1px solid #bfe0e3;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .subtitle {
       margin: 4px 0 0;
       font-size: 0.82rem;
@@ -804,6 +819,7 @@
         <h1>
           <span id="appTitle">연운 주간 콘텐츠 통계</span>
           <span class="title-badge" id="appBadge">오프라인 로컬 저장</span>
+          <span class="reset-badge" id="resetBadge"></span>
         </h1>
         <p class="subtitle" id="appSubtitle">주간 횟수가 적은 순 → 횟수당 체력 소모가 큰 순 · 총 20개 항목 / 295회</p>
       </div>
@@ -936,6 +952,8 @@
     (function () {
       const STORAGE_KEY = "wwm_weekly_content_stats_v1";
       const LANG_KEY = "wwm_weekly_content_lang_v1";
+      const RESET_CYCLE_KEY = "wwm_weekly_content_reset_cycle_v1";
+      const CST_OFFSET_MS = 8 * 60 * 60 * 1000;
 
       const I18N = {
         ko: {
@@ -988,7 +1006,10 @@
           toastMax: (name, l) => `${name} ${l}/${l} 채움`,
           toastReset: (name) => `${name} 초기화됨`,
           toastCompleteAll: "모든 항목을 완료 상태로 채웠습니다",
-          toastResetAll: "모든 항목을 초기화했습니다"
+          toastResetAll: "모든 항목을 초기화했습니다",
+          toastAutoReset: "월요일 06:00(한국시간) 기준으로 주간 진행이 자동 초기화되었습니다",
+          resetBadge: (d, h, m) => `다음 리셋 ${d}일 ${h}시간 ${m}분 (월 06:00 KST)`,
+          resetBadgeTitle: "매주 월요일 오전 6시(한국시간, UTC+9) 자동 초기화"
         },
         zh: {
           pageTitle: "燕云每周玩法统计",
@@ -1040,7 +1061,10 @@
           toastMax: (name, l) => `${name} 已填满 ${l}/${l}`,
           toastReset: (name) => `${name} 已重置`,
           toastCompleteAll: "已将所有项目设为完成",
-          toastResetAll: "已重置所有项目"
+          toastResetAll: "已重置所有项目",
+          toastAutoReset: "已按周一 05:00（北京时间）自动重置本周进度",
+          resetBadge: (d, h, m) => `距下次重置 ${d}天 ${h}小时 ${m}分 (周一05:00)`,
+          resetBadgeTitle: "每周一早上 5 点（北京时间，UTC+8）自动重置"
         }
       };
 
@@ -1083,12 +1107,24 @@
       let activeFilter = "all";
       let toastTimer = null;
 
+      function detectSystemLang() {
+        const candidates = [];
+        if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+        if (navigator.language) candidates.push(navigator.language);
+        if (navigator.userLanguage) candidates.push(navigator.userLanguage);
+        for (const code of candidates) {
+          if (typeof code === "string" && code.toLowerCase().startsWith("zh")) return "zh";
+          if (typeof code === "string" && code.toLowerCase().startsWith("ko")) return "ko";
+        }
+        return "ko";
+      }
+
       function loadLang() {
         try {
           const saved = localStorage.getItem(LANG_KEY);
           if (saved === "zh" || saved === "ko") return saved;
         } catch (err) {}
-        return "ko";
+        return detectSystemLang();
       }
 
       function saveLang(next) {
@@ -1130,6 +1166,60 @@
         } catch (err) {
           // localStorage 불가 환경 무시
         }
+      }
+
+      function getResetCycleInfo(nowMs) {
+        const cstMs = nowMs + CST_OFFSET_MS;
+        const d = new Date(cstMs);
+        const daysSinceMon = (d.getUTCDay() + 6) % 7;
+        let cycleStartShifted = Date.UTC(
+          d.getUTCFullYear(),
+          d.getUTCMonth(),
+          d.getUTCDate() - daysSinceMon,
+          5, 0, 0, 0
+        );
+        if (cstMs < cycleStartShifted) {
+          cycleStartShifted -= 7 * 24 * 60 * 60 * 1000;
+        }
+        const nextResetShifted = cycleStartShifted + 7 * 24 * 60 * 60 * 1000;
+        const cs = new Date(cycleStartShifted);
+        const key = `${cs.getUTCFullYear()}-${String(cs.getUTCMonth() + 1).padStart(2, "0")}-${String(cs.getUTCDate()).padStart(2, "0")}T05:00+08:00`;
+        const remainMs = Math.max(0, nextResetShifted - cstMs);
+        return { key, remainMs };
+      }
+
+      function renderResetBadge() {
+        const el = document.getElementById("resetBadge");
+        if (!el) return;
+        const { remainMs } = getResetCycleInfo(Date.now());
+        const totalMin = Math.floor(remainMs / 60000);
+        const days = Math.floor(totalMin / (24 * 60));
+        const hours = Math.floor((totalMin % (24 * 60)) / 60);
+        const mins = totalMin % 60;
+        el.textContent = t().resetBadge(days, hours, mins);
+        el.title = t().resetBadgeTitle;
+      }
+
+      function checkWeeklyAutoReset(showNotice) {
+        const { key } = getResetCycleInfo(Date.now());
+        let savedKey = null;
+        try {
+          savedKey = localStorage.getItem(RESET_CYCLE_KEY);
+        } catch (err) {}
+
+        if (!savedKey) {
+          try { localStorage.setItem(RESET_CYCLE_KEY, key); } catch (err) {}
+          return false;
+        }
+
+        if (savedKey !== key) {
+          CONTENT_ITEMS.forEach((it) => { progress[it.id] = 0; });
+          saveState();
+          try { localStorage.setItem(RESET_CYCLE_KEY, key); } catch (err) {}
+          if (showNotice) showToast(t().toastAutoReset);
+          return true;
+        }
+        return false;
       }
 
       function fmt(n) {
@@ -1192,6 +1282,7 @@
         document.title = L.pageTitle;
         document.getElementById("appTitle").textContent = L.pageTitle;
         document.getElementById("appBadge").textContent = L.badge;
+        renderResetBadge();
         document.getElementById("appSubtitle").textContent = L.subtitle;
 
         const btnComplete = document.getElementById("btnCompleteAll");
@@ -1506,8 +1597,19 @@
         });
       });
 
-      // Initial render
+      // Auto-reset check on load and every minute (Mon 05:00 UTC+8)
+      const autoResetHappened = checkWeeklyAutoReset(false);
       renderAll();
+      if (autoResetHappened) {
+        showToast(t().toastAutoReset);
+      }
+      setInterval(() => {
+        if (checkWeeklyAutoReset(true)) {
+          renderAll();
+        } else {
+          renderResetBadge();
+        }
+      }, 60 * 1000);
     })();
   </script>
 </body>
