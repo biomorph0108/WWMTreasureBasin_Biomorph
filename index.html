@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연운 주간 콘텐츠 통계</title>
+  <style>
+    :root {
+      --bg: #f5f2eb;
+      --surface: #ffffff;
+      --surface-subtle: #faf8f4;
+      --surface-done: #eef6f4;
+      --border: #e3ddd0;
+      --border-strong: #cfc6b4;
+      --text: #1f2529;
+      --text-muted: #666c70;
+      --text-soft: #8a8f92;
+      --cost: #6e5a44;
+      --cost-bg: #f2ece3;
+      --cost-bar: #9e7b56;
+      --gain: #0e7c86;
+      --gain-bg: #e6f4f5;
+      --gain-bar: #1698a4;
+      --gold: #b88a2e;
+      --gold-bg: #faf3e0;
+      --danger: #b5453c;
+      --danger-bg: #fbeceb;
+      --shadow-sm: 0 1px 2px rgba(25, 22, 16, 0.05);
+      --shadow-md: 0 6px 20px rgba(25, 22, 16, 0.08);
+      --radius: 14px;
+      --radius-sm: 9px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid #ead8aa;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #b8ae99;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #e4c1be;
+      background: var(--surface);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+      border-color: #d79c97;
+    }
+
+    .btn-primary {
+      background: var(--gain);
+      border-color: var(--gain);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0b666e;
+      border-color: #0b666e;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .lang-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    .sort-hint {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    /* Item List */
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .group-header:first-child {
+      margin-top: 2px;
+    }
+
+    .group-header .group-meta {
+      font-weight: 600;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 3px 10px rgba(25, 22, 16, 0.06);
+    }
+
+    .item-card.partial {
+      border-color: #cbdcd9;
+      background: linear-gradient(to right, #ffffff, #f8fcfb);
+    }
+
+    .item-card.done {
+      background: var(--surface-done);
+      border-color: #9dc8c5;
+    }
+
+    .item-card.high-tier::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--gold);
+    }
+
+    .item-card.done::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--gain);
+    }
+
+    /* Check circle */
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #c9c1b2;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all 0.15s;
+    }
+
+    .item-card.partial .check-btn {
+      border-color: var(--gain-bar);
+      background: var(--gain-bg);
+      color: var(--gain);
+    }
+
+    .item-card.done .check-btn {
+      border-color: var(--gain);
+      background: var(--gain);
+      color: #fff;
+    }
+
+    /* Info section */
+    .item-main {
+      min-width: 0;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .item-cn {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .item-card.done .item-cn {
+      color: #0b5c63;
+    }
+
+    .item-ko {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .limit-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #efeae0;
+      color: #5f574b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-card.high-tier .limit-tag {
+      background: var(--gold-bg);
+      color: #8f691e;
+    }
+
+    .item-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .stat-pill.cost {
+      background: var(--cost-bg);
+      color: var(--cost);
+    }
+
+    .stat-pill.gain {
+      background: var(--gain-bg);
+      color: var(--gain);
+    }
+
+    .item-subtotal {
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .item-progress-track {
+      margin-top: 6px;
+      height: 5px;
+      border-radius: 999px;
+      background: #ece6da;
+      overflow: hidden;
+    }
+
+    .item-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gain-bar), var(--gain));
+      border-radius: 999px;
+      transition: width 0.18s ease;
+    }
+
+    /* Controls right side of row */
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: default;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #f6f3ec;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      height: 32px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .stepper:hover {
+      border-color: var(--gain);
+      box-shadow: 0 0 0 2px rgba(14, 124, 134, 0.1);
+    }
+
+    .step-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      width: 28px;
+      height: 100%;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: #e9e3d7;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .step-value {
+      min-width: 48px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      padding: 0 4px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: #b4aa96;
+    }
+
+    .icon-btn.fill-btn {
+      color: var(--gain);
+      border-color: #aed3d6;
+      background: #f4fbfb;
+    }
+
+    .icon-btn.fill-btn:hover:not(:disabled) {
+      background: var(--gain);
+      border-color: var(--gain);
+      color: #fff;
+    }
+
+    .icon-btn.reset-btn:hover:not(:disabled) {
+      color: var(--danger);
+      border-color: #dfb2ae;
+      background: var(--danger-bg);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Right Summary Panel */
+    .summary-panel {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ratio-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gain-bg);
+      color: var(--gain);
+    }
+
+    .metric-block {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .metric-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-block.cost-block {
+      background: #faf6f0;
+      border-color: #e6dac8;
+    }
+
+    .metric-block.gain-block {
+      background: #f1f9fa;
+      border-color: #cbe3e5;
+    }
+
+    .metric-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .cost-block .metric-value { color: var(--cost); }
+    .gain-block .metric-value { color: var(--gain); }
+
+    .metric-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      margin-top: 7px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e8e2d7;
+      overflow: hidden;
+    }
+
+    .progress-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .bar-total { background: #374147; }
+    .bar-cost { background: linear-gradient(90deg, #b8956e, var(--cost)); }
+    .bar-gain { background: linear-gradient(90deg, #25aab5, var(--gain)); }
+
+    /* Group Breakdown Table */
+    .group-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .group-table th, .group-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid #ede7db;
+      text-align: right;
+    }
+
+    .group-table th:first-child, .group-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .group-table th {
+      color: var(--text-soft);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .group-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .help-box {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .help-box strong { color: var(--text); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 14, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      background: #1f2529;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .summary-panel {
+        position: static;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .item-card {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+      }
+      .item-controls {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        padding-top: 4px;
+        border-top: 1px dashed #ece6da;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>
+          <span id="appTitle">연운 주간 콘텐츠 통계</span>
+          <span class="title-badge" id="appBadge">오프라인 로컬 저장</span>
+        </h1>
+        <p class="subtitle" id="appSubtitle">주간 횟수가 적은 순 → 횟수당 체력 소모가 큰 순 · 총 20개 항목 / 295회</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" type="button" data-lang="ko">한국어</button>
+          <button class="lang-btn" type="button" data-lang="zh">中文</button>
+        </div>
+        <button class="btn" id="btnCompleteAll" type="button" title="모든 항목을 최대 횟수로 채웁니다">
+          전체 완료
+        </button>
+        <button class="btn btn-danger" id="btnResetAll" type="button" title="모든 항목의 진행 상태를 0으로 초기화합니다">
+          일괄 초기화
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main>
+        <div class="toolbar">
+          <div class="filter-chips" id="filterChips" role="tablist" aria-label="항목 필터">
+            <button class="chip active" data-filter="all" type="button">전체 (20)</button>
+            <button class="chip" data-filter="todo" type="button">미완료</button>
+            <button class="chip" data-filter="done" type="button">완료</button>
+            <button class="chip" data-filter="1" type="button">1회</button>
+            <button class="chip" data-filter="10" type="button">10회</button>
+            <button class="chip" data-filter="12" type="button">12회</button>
+            <button class="chip" data-filter="30" type="button">30회</button>
+          </div>
+          <span class="sort-hint" id="sortHint">카운터 위 마우스 휠로 ±1 조절</span>
+        </div>
+
+        <div id="listContainer"></div>
+      </main>
+
+      <aside class="summary-panel" aria-label="진행 통계 요약">
+        <section class="panel-card">
+          <h2 class="panel-title">
+            <span id="summaryTitle">주간 진행 현황</span>
+            <span class="ratio-badge" id="ratioBadge">소모 : 획득 = 1 : 5</span>
+          </h2>
+
+          <div class="metric-block">
+            <div class="metric-label">
+              <span id="labelItems">완료 항목 · 총 횟수</span>
+              <span id="summaryPercent">0%</span>
+            </div>
+            <div class="metric-value" id="summaryItems">0 / 20개</div>
+            <div class="metric-sub">
+              <span id="summaryCounts">0 / 295회</span>
+              <span id="summaryRemainCounts">남은 횟수 295회</span>
+            </div>
+            <div class="progress-bar">
+              <span class="bar-total" id="barCount"></span>
+            </div>
+          </div>
+
+          <div class="metric-block cost-block">
+            <div class="metric-label">
+              <span id="labelCost">현재 소모 체력</span>
+              <span id="summaryCostPct">0%</span>
+            </div>
+            <div class="metric-value" id="summaryCost">-0</div>
+            <div class="metric-sub">
+              <span id="totalCostLabel">전체 -12,330</span>
+              <span id="summaryRemainCost">남음 12,330</span>
+            </div>
+            <div class="progress-bar">
+              <span class="bar-cost" id="barCost"></span>
+            </div>
+          </div>
+
+          <div class="metric-block gain-block">
+            <div class="metric-label">
+              <span id="labelGain">현재 획득량</span>
+              <span id="summaryGainPct">0%</span>
+            </div>
+            <div class="metric-value" id="summaryGain">+0</div>
+            <div class="metric-sub">
+              <span id="totalGainLabel">전체 +61,650</span>
+              <span id="summaryRemainGain">남음 61,650</span>
+            </div>
+            <div class="progress-bar">
+              <span class="bar-gain" id="barGain"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <h2 class="panel-title" id="groupTitle">횟수 그룹별 통계</h2>
+          <table class="group-table">
+            <thead>
+              <tr>
+                <th id="thGroup">그룹</th>
+                <th id="thProgress">진행</th>
+                <th id="thCost">소모</th>
+                <th id="thGain">획득</th>
+              </tr>
+            </thead>
+            <tbody id="groupTableBody"></tbody>
+          </table>
+        </section>
+
+        <div class="help-box" id="helpBox">
+          <strong>조작 팁</strong><br />
+          • 카드 클릭: 완료 / 미완료 토글<br />
+          • <strong>최대</strong> 버튼: 원클릭으로 한도까지 채우기<br />
+          • <strong>- / +</strong> 버튼 또는 카운터 위 <strong>마우스 휠</strong>: 1회 단위 미세조정<br />
+          • <strong>초기화</strong> 버튼: 항목별 / 일괄 초기화 (자동 저장됨)
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">일괄 초기화</h2>
+      <p id="modalDesc">모든 항목의 진행 횟수를 0으로 되돌릴까요?</p>
+      <div class="modal-actions">
+        <button class="btn" id="modalCancel" type="button">취소</button>
+        <button class="btn btn-danger" id="modalConfirm" type="button">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "wwm_weekly_content_stats_v1";
+      const LANG_KEY = "wwm_weekly_content_lang_v1";
+
+      const I18N = {
+        ko: {
+          pageTitle: "연운 주간 콘텐츠 통계",
+          badge: "오프라인 로컬 저장",
+          subtitle: "주간 횟수가 적은 순 → 횟수당 체력 소모가 큰 순 · 총 20개 항목 / 295회",
+          completeAll: "전체 완료",
+          completeAllTitle: "모든 항목을 최대 횟수로 채웁니다",
+          resetAll: "일괄 초기화",
+          resetAllTitle: "모든 항목의 진행 상태를 0으로 초기화합니다",
+          filterAll: (n) => `전체 (${n})`,
+          filterTodo: (n) => `미완료 (${n})`,
+          filterDone: (n) => `완료 (${n})`,
+          filterLimit: (l) => `${l}회`,
+          sortHint: "카운터 위 마우스 휠로 ±1 조절",
+          summaryTitle: "주간 진행 현황",
+          ratioBadge: "소모 : 획득 = 1 : 5",
+          labelItems: "완료 항목 · 총 횟수",
+          itemsVal: (d, t) => `${d} / ${t}개`,
+          countsVal: (c, t) => `${c} / ${t}회`,
+          remainCounts: (r) => `남은 횟수 ${r}회`,
+          labelCost: "현재 소모 체력",
+          totalCost: (v) => `전체 -${v}`,
+          remainCost: (v) => `남음 ${v}`,
+          labelGain: "현재 획득량",
+          totalGain: (v) => `전체 +${v}`,
+          remainGain: (v) => `남음 ${v}`,
+          groupTitle: "횟수 그룹별 통계",
+          thGroup: "그룹",
+          thProgress: "진행",
+          thCost: "소모",
+          thGain: "획득",
+          groupRow: (l) => `주 ${l}회`,
+          groupHeader: (l, d, t) => `주간 ${l}회 콘텐츠 (${d}/${t} 완료)`,
+          groupMeta: (c, m, cost, gain) => `${c}/${m}회 · 최대 -${cost} / +${gain}`,
+          limitTag: (l) => `주 ${l}회`,
+          costPill: (c) => `체력 -${c}/회`,
+          gainPill: (g) => `획득 +${g}/회`,
+          subtotal: (sc, sg, mc, mg) => `현재 -${sc} / +${sg} (최대 -${mc} / +${mg})`,
+          maxBtn: "최대",
+          maxTitle: (l) => `원클릭으로 ${l}회 채우기`,
+          stepperTitle: "마우스 휠 또는 -/+ 버튼으로 조절",
+          resetTitle: (name) => `${name} 초기화`,
+          empty: "선택한 필터에 해당하는 항목이 없습니다.",
+          helpHtml: `<strong>조작 팁</strong><br />• 카드 클릭: 완료 / 미완료 토글<br />• <strong>최대</strong> 버튼: 원클릭으로 한도까지 채우기<br />• <strong>- / +</strong> 버튼 또는 카운터 위 <strong>마우스 휠</strong>: 1회 단위 미세조정<br />• <strong>초기화</strong> 버튼: 항목별 / 일괄 초기화 (자동 저장됨)`,
+          modalTitle: "일괄 초기화",
+          modalDesc: "모든 항목의 진행 횟수를 0으로 되돌릴까요?",
+          modalCancel: "취소",
+          modalConfirm: "초기화",
+          toastMax: (name, l) => `${name} ${l}/${l} 채움`,
+          toastReset: (name) => `${name} 초기화됨`,
+          toastCompleteAll: "모든 항목을 완료 상태로 채웠습니다",
+          toastResetAll: "모든 항목을 초기화했습니다"
+        },
+        zh: {
+          pageTitle: "燕云每周玩法统计",
+          badge: "离线本地保存",
+          subtitle: "按每周次数升序 → 单次体力消耗降序 · 共 20 项 / 295 次",
+          completeAll: "全部完成",
+          completeAllTitle: "将所有项目一键填满至每周上限",
+          resetAll: "全部重置",
+          resetAllTitle: "将所有项目的进度重置为 0",
+          filterAll: (n) => `全部 (${n})`,
+          filterTodo: (n) => `未完成 (${n})`,
+          filterDone: (n) => `已完成 (${n})`,
+          filterLimit: (l) => `${l}次`,
+          sortHint: "在计数框上滚动滚轮可 ±1 微调",
+          summaryTitle: "本周进度统计",
+          ratioBadge: "消耗 : 获取 = 1 : 5",
+          labelItems: "已完成项目 · 总次数",
+          itemsVal: (d, t) => `${d} / ${t} 项`,
+          countsVal: (c, t) => `${c} / ${t} 次`,
+          remainCounts: (r) => `剩余 ${r} 次`,
+          labelCost: "当前消耗体力",
+          totalCost: (v) => `总计 -${v}`,
+          remainCost: (v) => `剩余 ${v}`,
+          labelGain: "当前获取量",
+          totalGain: (v) => `总计 +${v}`,
+          remainGain: (v) => `剩余 ${v}`,
+          groupTitle: "按次数分组统计",
+          thGroup: "分组",
+          thProgress: "进度",
+          thCost: "消耗",
+          thGain: "获取",
+          groupRow: (l) => `每周${l}次`,
+          groupHeader: (l, d, t) => `每周 ${l} 次玩法 (${d}/${t} 完成)`,
+          groupMeta: (c, m, cost, gain) => `${c}/${m}次 · 上限 -${cost} / +${gain}`,
+          limitTag: (l) => `周 ${l} 次`,
+          costPill: (c) => `体力 -${c}/次`,
+          gainPill: (g) => `获取 +${g}/次`,
+          subtotal: (sc, sg, mc, mg) => `当前 -${sc} / +${sg} (上限 -${mc} / +${mg})`,
+          maxBtn: "填满",
+          maxTitle: (l) => `一键填满 ${l} 次`,
+          stepperTitle: "鼠标滚轮或 -/+ 按钮微调",
+          resetTitle: (name) => `重置 ${name}`,
+          empty: "当前筛选条件下没有项目。",
+          helpHtml: `<strong>操作提示</strong><br />• 点击卡片：切换完成 / 未完成<br />• <strong>填满</strong>按钮：一键补满至每周上限<br />• <strong>- / +</strong> 按钮或计数框上<strong>鼠标滚轮</strong>：±1 次微调<br />• <strong>重置</strong>按钮：单项 / 全部重置（自动保存）`,
+          modalTitle: "全部重置",
+          modalDesc: "确定将所有项目的当前次数重置为 0 吗？",
+          modalCancel: "取消",
+          modalConfirm: "确认重置",
+          toastMax: (name, l) => `${name} 已填满 ${l}/${l}`,
+          toastReset: (name) => `${name} 已重置`,
+          toastCompleteAll: "已将所有项目设为完成",
+          toastResetAll: "已重置所有项目"
+        }
+      };
+
+      // 정렬 기준: 매주 횟수 오름차순 -> 횟수당 체력 소모 내림차순
+      const CONTENT_ITEMS = [
+        { id: "yaoyu",       cn: "默玉",     ko: "묵옥",     limit: 1,  cost: 200, gain: 1000 },
+        { id: "xiajing",     cn: "侠境",     ko: "협경",     limit: 1,  cost: 150, gain: 750  },
+        { id: "xinli",       cn: "心力",     ko: "심력",     limit: 1,  cost: 100, gain: 500  },
+
+        { id: "lianji",      cn: "联机",     ko: "연기",     limit: 10, cost: 42,  gain: 210  },
+
+        { id: "baoxiang",    cn: "宝箱",     ko: "보물상자", limit: 12, cost: 35,  gain: 175  },
+        { id: "xiqiao",      cn: "蹊跷",     ko: "계교",     limit: 12, cost: 35,  gain: 175  },
+        { id: "miaomiaomiao",cn: "妙妙喵",   ko: "묘묘묘",   limit: 12, cost: 35,  gain: 175  },
+        { id: "shilian",     cn: "试炼",     ko: "시련",     limit: 12, cost: 35,  gain: 175  },
+        { id: "zhige",       cn: "止戈",     ko: "지과",     limit: 12, cost: 35,  gain: 175  },
+        { id: "taipingwumu", cn: "太平武墓", ko: "태평무묘", limit: 12, cost: 35,  gain: 175  },
+        { id: "jianghuxing", cn: "江湖行",   ko: "강호행",   limit: 12, cost: 35,  gain: 175  },
+        { id: "zhibing",     cn: "治病",     ko: "치병",     limit: 12, cost: 35,  gain: 175  },
+        { id: "fujingxing",  cn: "浮景行舟", ko: "부경행주", limit: 12, cost: 35,  gain: 175  },
+        { id: "caiji",       cn: "采集",     ko: "채집",     limit: 12, cost: 20,  gain: 100  },
+        { id: "qingjiao",    cn: "清剿",     ko: "청초",     limit: 12, cost: 20,  gain: 100  },
+
+        { id: "duchenxu",    cn: "渡尘墟",   ko: "도진허",   limit: 30, cost: 48,  gain: 240  },
+        { id: "jianghuyi",   cn: "江湖弈",   ko: "강호혁",   limit: 30, cost: 48,  gain: 240  },
+        { id: "damaqi",      cn: "打马棋",   ko: "타마기",   limit: 30, cost: 48,  gain: 240  },
+        { id: "juezhanglin", cn: "觉障林",   ko: "각장림",   limit: 30, cost: 48,  gain: 240  },
+        { id: "cangfengzhi", cn: "藏锋志",   ko: "장봉지",   limit: 30, cost: 48,  gain: 240  }
+      ];
+
+      // 정렬 보장
+      CONTENT_ITEMS.sort((a, b) => (a.limit - b.limit) || (b.cost - a.cost));
+
+      const TOTAL_COUNT = CONTENT_ITEMS.reduce((s, it) => s + it.limit, 0);
+      const TOTAL_COST  = CONTENT_ITEMS.reduce((s, it) => s + it.limit * it.cost, 0);
+      const TOTAL_GAIN  = CONTENT_ITEMS.reduce((s, it) => s + it.limit * it.gain, 0);
+
+      let progress = loadState();
+      let lang = loadLang();
+      let activeFilter = "all";
+      let toastTimer = null;
+
+      function loadLang() {
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved === "zh" || saved === "ko") return saved;
+        } catch (err) {}
+        return "ko";
+      }
+
+      function saveLang(next) {
+        try {
+          localStorage.setItem(LANG_KEY, next);
+        } catch (err) {}
+      }
+
+      function t() {
+        return I18N[lang] || I18N.ko;
+      }
+
+      function itemLabel(it) {
+        return lang === "zh" ? it.cn : it.ko;
+      }
+
+      function loadState() {
+        const empty = {};
+        CONTENT_ITEMS.forEach((it) => { empty[it.id] = 0; });
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return empty;
+          const parsed = JSON.parse(raw);
+          CONTENT_ITEMS.forEach((it) => {
+            const v = Number(parsed[it.id]);
+            if (Number.isFinite(v)) {
+              empty[it.id] = Math.max(0, Math.min(it.limit, Math.round(v)));
+            }
+          });
+        } catch (err) {
+          // localStorage 불가 환경 무시
+        }
+        return empty;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (err) {
+          // localStorage 불가 환경 무시
+        }
+      }
+
+      function fmt(n) {
+        return n.toLocaleString("ko-KR");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+      }
+
+      function setItemCount(id, nextVal) {
+        const item = CONTENT_ITEMS.find((x) => x.id === id);
+        if (!item) return;
+        const clamped = Math.max(0, Math.min(item.limit, Math.round(nextVal)));
+        if (progress[id] === clamped) return;
+        progress[id] = clamped;
+        saveState();
+        renderAll();
+      }
+
+      function toggleItemComplete(id) {
+        const item = CONTENT_ITEMS.find((x) => x.id === id);
+        if (!item) return;
+        const cur = progress[id] || 0;
+        const next = cur >= item.limit ? 0 : item.limit;
+        setItemCount(id, next);
+      }
+
+      function getFilteredItems() {
+        return CONTENT_ITEMS.filter((it) => {
+          const cur = progress[it.id] || 0;
+          if (activeFilter === "todo") return cur < it.limit;
+          if (activeFilter === "done") return cur >= it.limit;
+          if (activeFilter === "1" || activeFilter === "10" || activeFilter === "12" || activeFilter === "30") {
+            return it.limit === Number(activeFilter);
+          }
+          return true;
+        });
+      }
+
+      function createCheckIcon() {
+        return `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 10.5 8 14.5 16 6"></polyline></svg>`;
+      }
+
+      function createPartialIcon() {
+        return `<svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="10" x2="15" y2="10"></line></svg>`;
+      }
+
+      function createResetIcon() {
+        return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>`;
+      }
+
+      function renderStaticText() {
+        const L = t();
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "ko";
+        document.title = L.pageTitle;
+        document.getElementById("appTitle").textContent = L.pageTitle;
+        document.getElementById("appBadge").textContent = L.badge;
+        document.getElementById("appSubtitle").textContent = L.subtitle;
+
+        const btnComplete = document.getElementById("btnCompleteAll");
+        btnComplete.textContent = L.completeAll;
+        btnComplete.title = L.completeAllTitle;
+
+        const btnReset = document.getElementById("btnResetAll");
+        btnReset.textContent = L.resetAll;
+        btnReset.title = L.resetAllTitle;
+
+        document.getElementById("sortHint").textContent = L.sortHint;
+        document.getElementById("summaryTitle").textContent = L.summaryTitle;
+        document.getElementById("ratioBadge").textContent = L.ratioBadge;
+        document.getElementById("labelItems").textContent = L.labelItems;
+        document.getElementById("labelCost").textContent = L.labelCost;
+        document.getElementById("totalCostLabel").textContent = L.totalCost(fmt(TOTAL_COST));
+        document.getElementById("labelGain").textContent = L.labelGain;
+        document.getElementById("totalGainLabel").textContent = L.totalGain(fmt(TOTAL_GAIN));
+        document.getElementById("groupTitle").textContent = L.groupTitle;
+        document.getElementById("thGroup").textContent = L.thGroup;
+        document.getElementById("thProgress").textContent = L.thProgress;
+        document.getElementById("thCost").textContent = L.thCost;
+        document.getElementById("thGain").textContent = L.thGain;
+        document.getElementById("helpBox").innerHTML = L.helpHtml;
+
+        document.getElementById("modalTitle").textContent = L.modalTitle;
+        document.getElementById("modalDesc").textContent = L.modalDesc;
+        document.getElementById("modalCancel").textContent = L.modalCancel;
+        document.getElementById("modalConfirm").textContent = L.modalConfirm;
+
+        document.querySelectorAll(".lang-btn[data-lang]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === lang);
+        });
+      }
+
+      function renderList() {
+        const L = t();
+        const container = document.getElementById("listContainer");
+        const filtered = getFilteredItems();
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state">${L.empty}</div>`;
+          return;
+        }
+
+        // 그룹별로 묶어 표시 (1, 10, 12, 30)
+        const groups = new Map();
+        filtered.forEach((it) => {
+          if (!groups.has(it.limit)) groups.set(it.limit, []);
+          groups.get(it.limit).push(it);
+        });
+
+        let html = "";
+        groups.forEach((items, limit) => {
+          const gDoneCount = items.reduce((s, it) => s + (progress[it.id] || 0), 0);
+          const gMaxCount = items.reduce((s, it) => s + it.limit, 0);
+          const gCost = items.reduce((s, it) => s + it.limit * it.cost, 0);
+          const gGain = items.reduce((s, it) => s + it.limit * it.gain, 0);
+          const gDoneItems = items.filter((it) => (progress[it.id] || 0) >= it.limit).length;
+
+          html += `
+            <div class="group-header">
+              <span>${L.groupHeader(limit, gDoneItems, items.length)}</span>
+              <span class="group-meta">${L.groupMeta(gDoneCount, gMaxCount, fmt(gCost), fmt(gGain))}</span>
+            </div>
+            <div class="item-list">
+          `;
+
+          items.forEach((it) => {
+            const cur = progress[it.id] || 0;
+            const isDone = cur >= it.limit;
+            const isPartial = cur > 0 && cur < it.limit;
+            const pct = it.limit > 0 ? Math.min(100, (cur / it.limit) * 100) : 0;
+            const spent = cur * it.cost;
+            const gained = cur * it.gain;
+            const maxCost = it.limit * it.cost;
+            const maxGain = it.limit * it.gain;
+            const label = itemLabel(it);
+            const cls = [
+              "item-card",
+              it.limit === 1 ? "high-tier" : "",
+              isDone ? "done" : (isPartial ? "partial" : "")
+            ].filter(Boolean).join(" ");
+
+            html += `
+              <article class="${cls}" data-id="${it.id}" tabindex="0" role="button" aria-label="${label} ${cur}/${it.limit}">
+                <div class="check-btn" aria-hidden="true">
+                  ${isDone ? createCheckIcon() : (isPartial ? createPartialIcon() : createCheckIcon())}
+                </div>
+
+                <div class="item-main">
+                  <div class="item-title-row">
+                    <span class="item-cn">${it.cn}</span>
+                    ${lang === "ko" ? `<span class="item-ko">${it.ko}</span>` : ""}
+                    <span class="limit-tag">${L.limitTag(it.limit)}</span>
+                  </div>
+                  <div class="item-stats-row">
+                    <span class="stat-pill cost">${L.costPill(it.cost)}</span>
+                    <span class="stat-pill gain">${L.gainPill(fmt(it.gain))}</span>
+                    <span class="item-subtotal">${L.subtotal(fmt(spent), fmt(gained), fmt(maxCost), fmt(maxGain))}</span>
+                  </div>
+                  <div class="item-progress-track">
+                    <div class="item-progress-fill" style="width:${pct.toFixed(1)}%"></div>
+                  </div>
+                </div>
+
+                <div class="item-controls" data-controls="1">
+                  ${it.limit > 1 ? `
+                    <div class="stepper" data-stepper="${it.id}" title="${L.stepperTitle}">
+                      <button class="step-btn" type="button" data-action="dec" data-id="${it.id}" ${cur <= 0 ? "disabled" : ""} aria-label="${label} -1">−</button>
+                      <span class="step-value">${cur}/${it.limit}</span>
+                      <button class="step-btn" type="button" data-action="inc" data-id="${it.id}" ${cur >= it.limit ? "disabled" : ""} aria-label="${label} +1">+</button>
+                    </div>
+                    <button class="icon-btn fill-btn" type="button" data-action="max" data-id="${it.id}" ${isDone ? "disabled" : ""} title="${L.maxTitle(it.limit)}">${L.maxBtn}</button>
+                  ` : `
+                    <span class="step-value" style="border:1px solid var(--border-strong);border-radius:9px;background:#f6f3ec;height:32px;min-width:52px;">${cur}/1</span>
+                  `}
+                  <button class="icon-btn reset-btn" type="button" data-action="reset" data-id="${it.id}" ${cur <= 0 ? "disabled" : ""} title="${L.resetTitle(label)}" aria-label="${L.resetTitle(label)}">
+                    ${createResetIcon()}
+                  </button>
+                </div>
+              </article>
+            `;
+          });
+
+          html += `</div>`;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderSummary() {
+        let doneItems = 0;
+        let curCount = 0;
+        let curCost = 0;
+        let curGain = 0;
+
+        const groupStats = new Map();
+        CONTENT_ITEMS.forEach((it) => {
+          const cur = progress[it.id] || 0;
+          if (cur >= it.limit) doneItems += 1;
+          curCount += cur;
+          curCost += cur * it.cost;
+          curGain += cur * it.gain;
+
+          if (!groupStats.has(it.limit)) {
+            groupStats.set(it.limit, { cur: 0, max: 0, cost: 0, maxCost: 0, gain: 0, maxGain: 0 });
+          }
+          const g = groupStats.get(it.limit);
+          g.cur += cur;
+          g.max += it.limit;
+          g.cost += cur * it.cost;
+          g.maxCost += it.limit * it.cost;
+          g.gain += cur * it.gain;
+          g.maxGain += it.limit * it.gain;
+        });
+
+        const countPct = TOTAL_COUNT > 0 ? (curCount / TOTAL_COUNT) * 100 : 0;
+        const costPct  = TOTAL_COST > 0 ? (curCost / TOTAL_COST) * 100 : 0;
+        const gainPct  = TOTAL_GAIN > 0 ? (curGain / TOTAL_GAIN) * 100 : 0;
+
+        const L = t();
+        document.getElementById("summaryItems").textContent = L.itemsVal(doneItems, CONTENT_ITEMS.length);
+        document.getElementById("summaryCounts").textContent = L.countsVal(fmt(curCount), fmt(TOTAL_COUNT));
+        document.getElementById("summaryRemainCounts").textContent = L.remainCounts(fmt(TOTAL_COUNT - curCount));
+        document.getElementById("summaryPercent").textContent = `${countPct.toFixed(1)}%`;
+        document.getElementById("barCount").style.width = `${countPct.toFixed(2)}%`;
+
+        document.getElementById("summaryCost").textContent = `-${fmt(curCost)}`;
+        document.getElementById("summaryRemainCost").textContent = L.remainCost(fmt(TOTAL_COST - curCost));
+        document.getElementById("summaryCostPct").textContent = `${costPct.toFixed(1)}%`;
+        document.getElementById("barCost").style.width = `${costPct.toFixed(2)}%`;
+
+        document.getElementById("summaryGain").textContent = `+${fmt(curGain)}`;
+        document.getElementById("summaryRemainGain").textContent = L.remainGain(fmt(TOTAL_GAIN - curGain));
+        document.getElementById("summaryGainPct").textContent = `${gainPct.toFixed(1)}%`;
+        document.getElementById("barGain").style.width = `${gainPct.toFixed(2)}%`;
+
+        const tbody = document.getElementById("groupTableBody");
+        let rows = "";
+        [1, 10, 12, 30].forEach((lim) => {
+          const g = groupStats.get(lim);
+          if (!g) return;
+          rows += `
+            <tr>
+              <td>${L.groupRow(lim)}</td>
+              <td>${g.cur}/${g.max}</td>
+              <td style="color:var(--cost)">-${fmt(g.cost)}</td>
+              <td style="color:var(--gain)">+${fmt(g.gain)}</td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = rows;
+
+        // Filter chip counts
+        const todoCnt = CONTENT_ITEMS.length - doneItems;
+        const chips = document.querySelectorAll("#filterChips .chip");
+        chips.forEach((chip) => {
+          const f = chip.dataset.filter;
+          chip.classList.toggle("active", f === activeFilter);
+          if (f === "all") chip.textContent = L.filterAll(CONTENT_ITEMS.length);
+          else if (f === "todo") chip.textContent = L.filterTodo(todoCnt);
+          else if (f === "done") chip.textContent = L.filterDone(doneItems);
+          else chip.textContent = L.filterLimit(f);
+        });
+      }
+
+      function renderAll() {
+        renderStaticText();
+        renderList();
+        renderSummary();
+      }
+
+      // Event Delegation on listContainer
+      const listContainer = document.getElementById("listContainer");
+
+      listContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (btn) {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const item = CONTENT_ITEMS.find((x) => x.id === id);
+          if (!item) return;
+          const cur = progress[id] || 0;
+          if (action === "dec") setItemCount(id, cur - 1);
+          if (action === "inc") setItemCount(id, cur + 1);
+          if (action === "max") {
+            setItemCount(id, item.limit);
+            showToast(t().toastMax(itemLabel(item), item.limit));
+          }
+          if (action === "reset") {
+            setItemCount(id, 0);
+            showToast(t().toastReset(itemLabel(item)));
+          }
+          return;
+        }
+
+        // Ignore clicks inside control area
+        if (e.target.closest("[data-controls]")) return;
+
+        const card = e.target.closest(".item-card[data-id]");
+        if (card) {
+          toggleItemComplete(card.dataset.id);
+        }
+      });
+
+      listContainer.addEventListener("keydown", (e) => {
+        if (e.target.classList && e.target.classList.contains("item-card")) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleItemComplete(e.target.dataset.id);
+          }
+        }
+      });
+
+      // Mouse wheel adjustment on stepper
+      listContainer.addEventListener("wheel", (e) => {
+        const stepper = e.target.closest(".stepper[data-stepper]");
+        if (!stepper) return;
+        e.preventDefault();
+        const id = stepper.dataset.stepper;
+        const cur = progress[id] || 0;
+        const delta = e.deltaY < 0 ? 1 : -1;
+        setItemCount(id, cur + delta);
+      }, { passive: false });
+
+      // Filter chips
+      document.getElementById("filterChips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip[data-filter]");
+        if (!chip) return;
+        activeFilter = chip.dataset.filter;
+        renderAll();
+      });
+
+      // Complete all
+      document.getElementById("btnCompleteAll").addEventListener("click", () => {
+        CONTENT_ITEMS.forEach((it) => { progress[it.id] = it.limit; });
+        saveState();
+        renderAll();
+        showToast(t().toastCompleteAll);
+      });
+
+      // Reset all modal
+      const modal = document.getElementById("confirmModal");
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        modal.classList.add("open");
+      });
+      document.getElementById("modalCancel").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+      document.getElementById("modalConfirm").addEventListener("click", () => {
+        CONTENT_ITEMS.forEach((it) => { progress[it.id] = 0; });
+        saveState();
+        renderAll();
+        modal.classList.remove("open");
+        showToast(t().toastResetAll);
+      });
+
+      // Language toggle
+      document.querySelectorAll(".lang-btn[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.lang;
+          if (next !== "ko" && next !== "zh") return;
+          if (lang === next) return;
+          lang = next;
+          saveLang(lang);
+          renderAll();
+        });
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
