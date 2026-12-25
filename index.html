@@ -50,7 +50,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    html[lang="zh-CN"], html[lang="zh-CN"] body {
+    html[lang="zh-Hant"], html[lang="zh-Hant"] body {
       font-family: var(--font-zh);
     }
 
@@ -2036,6 +2036,104 @@
       font-weight: 800;
     }
 
+    .ms-head-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-ms-tune {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-color: #9ecfc9;
+      color: #0f766e;
+      background: #f2fbfa;
+      white-space: nowrap;
+      border-radius: 7px;
+      border-width: 1px;
+      border-style: solid;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-ms-tune:hover {
+      background: #e1f5f2;
+      border-color: #0f766e;
+    }
+
+    .tune-preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f6f3eb;
+      border: 1px solid #e2dac9;
+      margin: 10px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tune-preview-box .tp-label {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .tune-preview-box .tp-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f766e;
+    }
+
+    .tune-delta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tune-chip {
+      appearance: none;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #d5cebe;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .tune-chip.neg {
+      color: #b45309;
+      border-color: #e6cba7;
+      background: #fff9f0;
+    }
+
+    .tune-chip.neg:hover {
+      background: #ffefd6;
+      border-color: #c2670a;
+    }
+
+    .tune-chip.pos {
+      color: #0f766e;
+      border-color: #a8d8d2;
+      background: #f1fbfa;
+    }
+
+    .tune-chip.pos:hover {
+      background: #dff4f1;
+      border-color: #0f766e;
+    }
+
     .mp-hist-empty {
       font-size: 0.75rem;
       color: var(--text-soft);
@@ -2502,7 +2600,8 @@
         </button>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button class="lang-btn active" type="button" data-lang="ko">한국어</button>
-          <button class="lang-btn" type="button" data-lang="zh">中文</button>
+          <button class="lang-btn" type="button" data-lang="zh">繁體</button>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
         </div>
       </div>
     </header>
@@ -2515,7 +2614,7 @@
         </nav>
         <div class="mp-group" id="mpGroup">
           <button class="btn-mp-buy" type="button" id="btnBuyMonthly">
-            <span id="btnBuyMonthlyLabel">購買月卡</span>
+            <span id="btnBuyMonthlyLabel">월정액 구매</span>
             <span class="mp-plus">+1,500</span>
           </button>
           <button class="btn-mp-undo" type="button" id="btnUndoMonthly" disabled>철회</button>
@@ -2534,7 +2633,7 @@
         <span class="custom-plan-meta hidden" id="customPlanMeta"></span>
         <button class="btn-custom-plan" type="button" id="btnCustomPlan" aria-pressed="false">
           <span class="cp-dot" aria-hidden="true"></span>
-          <span id="btnCustomPlanLabel">我有自己的考量</span>
+          <span id="btnCustomPlanLabel">나만의 계획</span>
         </button>
         <div class="cp-help-wrap">
           <button class="cp-help-btn" type="button" id="btnCustomPlanHelp" aria-describedby="customPlanTip" aria-label="Help">?</button>
@@ -2681,8 +2780,11 @@
       <div class="ms-stats-row">
         <div class="ms-stat-card highlight">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <div class="ms-stat-label" id="msTotalLabel" style="margin-bottom:0;">총 누적 鈿寶珠 (이관 + 이번 주)</div>
-            <button class="btn" type="button" id="btnMsCustomInput" style="height:26px;padding:0 8px;font-size:0.72rem;border-color:#d4b777;color:#7d570f;background:#fffbf0;white-space:nowrap;">직접 입력</button>
+            <div class="ms-stat-label" id="msTotalLabel" style="margin-bottom:0;">결산된 마일스톤 기준</div>
+            <div class="ms-head-actions">
+              <button class="btn" type="button" id="btnMsCustomInput" style="height:26px;padding:0 8px;font-size:0.72rem;border-color:#d4b777;color:#7d570f;background:#fffbf0;white-space:nowrap;">직접 입력</button>
+              <button class="btn-ms-tune" type="button" id="btnMsTunePts">포인트 미세조정</button>
+            </div>
           </div>
           <div class="ms-stat-val" id="msTotalVal" style="margin-top:4px;">0</div>
           <div class="ms-stat-sub" id="msTotalBreakdown">이전 누적 0</div>
@@ -2711,7 +2813,7 @@
           <div class="ms-reward-card-inner">
             <img class="ms-reward-thumb final" id="msFinalImg" alt="" />
             <div style="min-width:0;">
-              <div class="ms-stat-label" id="msFinalRewardLabel">최종 10라운드(八音竅)까지</div>
+              <div class="ms-stat-label" id="msFinalRewardLabel">최종 10라운드(공명 구슬)까지</div>
               <div class="ms-stat-val" id="msFinalEta" style="color:#966a12;">-</div>
               <div class="ms-stat-sub" id="msFinalSub">-</div>
               <div class="ms-pts-badge gold" id="msFinalPts">1R · 0 / 1,000</div>
@@ -2753,7 +2855,7 @@
           <div class="sim-field">
             <div class="sim-label">
               <span id="simRoundLabel">현재 라운드 (1~10)</span>
-              <span id="simRoundTargetText">목표: 裊裊之音×1</span>
+              <span id="simRoundTargetText">목표: 음의 선율×1</span>
             </div>
             <div class="round-picker" id="roundPicker"></div>
           </div>
@@ -2772,7 +2874,7 @@
 
           <div class="sim-field">
             <div class="sim-label">
-              <span id="simPearlLabel">현재 보유 鈿寶珠</span>
+              <span id="simPearlLabel">현재 보유 전보주</span>
               <button class="icon-btn fill-btn" type="button" id="btnSyncWeeklyPearl" style="height:26px;padding:0 8px;font-size:0.72rem;">이번 주 획득량 불러오기</button>
             </div>
             <div class="sim-input-row">
@@ -2803,7 +2905,7 @@
                 <span id="nextRewardKicker">다음 라운드 보상</span>
                 <span id="nextRewardDate"></span>
               </div>
-              <div class="reward-name" id="nextRewardName">裊裊之音 × 1</div>
+              <div class="reward-name" id="nextRewardName">음의 선율 × 1</div>
               <div class="reward-time" id="nextRewardTime">-</div>
               <div class="reward-sub" id="nextRewardSub">-</div>
             </div>
@@ -2816,7 +2918,7 @@
                 <span id="finalRewardKicker">10라운드 완주 보상</span>
                 <span id="finalRewardDate"></span>
               </div>
-              <div class="reward-name" id="finalRewardName">八音竅 × 1</div>
+              <div class="reward-name" id="finalRewardName">공명 구슬 × 1</div>
               <div class="reward-time" id="finalRewardTime">-</div>
               <div class="reward-sub" id="finalRewardSub">-</div>
             </div>
@@ -2850,6 +2952,45 @@
   </div>
 
   <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="msTuneModal" role="dialog" aria-modal="true" aria-labelledby="msTuneTitle">
+    <div class="modal" style="max-width:390px;">
+      <h3 id="msTuneTitle">랜덤 수치 미세조정</h3>
+      <p id="msTuneDesc" style="margin-bottom:8px;">1회 70~106pt 편차(평균 88 대비 ±18)로 누적된 오차를 보정합니다.</p>
+      <div class="tune-preview-box">
+        <div>
+          <div class="tp-label" id="msTuneCurrLabel">현재 위치</div>
+          <div class="tp-val" id="msTuneCurrVal" style="color:var(--text);">1R · 0 / 1,000</div>
+        </div>
+        <span style="color:var(--text-soft);font-weight:800;">→</span>
+        <div style="text-align:right;">
+          <div class="tp-label" id="msTuneNextLabel">적용 후</div>
+          <div class="tp-val" id="msTuneNextVal">1R · 0 / 1,000</div>
+        </div>
+      </div>
+      <div class="tune-delta-grid" id="msTuneGrid">
+        <button class="tune-chip neg" type="button" data-tune-delta="-18">-18</button>
+        <button class="tune-chip neg" type="button" data-tune-delta="-10">-10</button>
+        <button class="tune-chip neg" type="button" data-tune-delta="-5">-5</button>
+        <button class="tune-chip neg" type="button" data-tune-delta="-1">-1</button>
+        <button class="tune-chip pos" type="button" data-tune-delta="1">+1</button>
+        <button class="tune-chip pos" type="button" data-tune-delta="5">+5</button>
+        <button class="tune-chip pos" type="button" data-tune-delta="10">+10</button>
+        <button class="tune-chip pos" type="button" data-tune-delta="18">+18</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <label for="msTuneDeltaInput" id="msTuneDeltaLabel" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">직접 증감 (±)</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input class="sim-num" type="number" id="msTuneDeltaInput" value="0" step="1" style="width:100px;height:34px;text-align:right;" />
+          <button class="btn" type="button" id="msTuneResetDelta" style="height:34px;padding:0 10px;font-size:0.75rem;">0</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="msTuneCancel">취소</button>
+        <button class="btn btn-primary" type="button" id="msTuneApply">적용</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <h2 id="modalTitle">일괄 초기화</h2>
@@ -2874,7 +3015,7 @@
             <input class="sim-input" type="number" id="msCustomRound" min="1" max="10" step="1" value="1" />
           </div>
           <div class="sim-field">
-            <div class="sim-label"><span id="msCustomPearlLabel">현재 보유 鈿寶珠</span></div>
+            <div class="sim-label"><span id="msCustomPearlLabel">현재 보유 전보주</span></div>
             <input class="sim-input" type="number" id="msCustomPearl" min="0" step="100" value="0" />
           </div>
           <div class="sim-field">
@@ -2891,7 +3032,7 @@
           <div class="ms-mini-weekly-list" id="msMiniWeeklyList"></div>
           <div class="ms-mw-summary">
             <span id="msMwStam">체력 -0</span>
-            <span id="msMwPearl" style="color:var(--gain);">鈿寶珠 +0</span>
+            <span id="msMwPearl" style="color:var(--gain);">전보주 +0</span>
           </div>
         </div>
       </div>
@@ -2930,7 +3071,7 @@
       const CST_OFFSET_MS = 8 * 60 * 60 * 1000;
 
       const CARRYOVER_RANGES = [
-        { max: 0,    labelKo: "0 (없음)", labelZh: "0 (無結餘)" },
+        { max: 0,    labelKo: "0 (없음)", labelZh: "0 (無結餘)", labelEn: "0 (None)" },
         { max: 250,  labelKo: "0~250",    labelZh: "0~250" },
         { max: 500,  labelKo: "250~500",  labelZh: "250~500" },
         { max: 750,  labelKo: "500~750",  labelZh: "500~750" },
@@ -2983,19 +3124,19 @@
           mpHistTitle: "월정액 구매 이력",
           mpHistCount: (n, total) => `${n}회 · +${total}`,
           mpHistEmpty: "아직 월정액 구매 기록이 없습니다.",
-          toastMpBought: (n) => `월정액 구매 완료: +1,500 鈿寶珠 (누적 ${n}회)`,
-          toastMpUndone: "최근 월정액 구매(+1,500 鈿寶珠)를 철회했습니다.",
-          customPlanBtn: "我有自己的考量",
+          toastMpBought: (n) => `월정액 구매 완료: +1,500 전보주 (누적 ${n}회)`,
+          toastMpUndone: "최근 월정액 구매(+1,500 전보주)를 철회했습니다.",
+          customPlanBtn: "나만의 계획",
           customPlanTip: "활성화 시 마일스톤 남은 기간을 기본 일일 회복(450체력)이 아닌 즐겨찾기(★)한 항목들의 풀스택 주간 획득량만으로 계산합니다. 즐겨찾기 체력 합계는 주간 회복 상한(3,150)을 초과할 수 없습니다.",
           customPlanMeta: (st, cap, dp) => `체력 ${st} / ${cap} · 일 +${dp}`,
           toastCustomPlanEmpty: "즐겨찾기한 항목이 없습니다. 먼저 ★로 항목을 추가하세요.",
           toastCustomPlanOverCap: (st, cap) => `즐겨찾기 체력 합계(${st})가 주간 회복 상한(${cap})을 초과해 활성화할 수 없습니다.`,
-          toastCustomPlanOn: (st, dp) => `我有自己的考量 활성화: 즐겨찾기 기준 (체력 ${st}/3,150 · 일 +${dp})`,
-          toastCustomPlanOff: "我有自己的考量 해제: 기본 일일 회복(450체력 / +2,250)으로 복귀",
+          toastCustomPlanOn: (st, dp) => `나만의 계획 활성화: 즐겨찾기 기준 (체력 ${st}/3,150 · 일 +${dp})`,
+          toastCustomPlanOff: "나만의 계획 해제: 기본 일일 회복(450체력 / +2,250)으로 복귀",
           toastCustomPlanFavBlock: (next, cap) => `추가 시 즐겨찾기 체력이 ${next}이 되어 주간 상한(${cap})을 초과합니다.`,
-          toastCustomPlanAutoOff: "즐겨찾기가 비어 있어 我有自己的考量을 자동 해제했습니다.",
+          toastCustomPlanAutoOff: "즐겨찾기가 비어 있어 나만의 계획을 자동 해제했습니다.",
           msTotalLabel: "결산된 마일스톤 기준 (포인트 역산)",
-          msBreakdown: (p, l, s) => `보유 鈿寶珠 ${p} (1회 6,800 자동 차감 · 잔여 ${l})${s ? ` · 이번 주 기결산 ${s}` : ""}`,
+          msBreakdown: (p, l, s) => `보유 전보주 ${p} (1회 6,800 자동 차감 · 잔여 ${l})${s ? ` · 이번 주 기결산 ${s}` : ""}`,
           msUnsettledOn: (v) => `이번 주 미결산 +${v} (결과 미반영)`,
           msUnsettledOff: "이번 주 미결산 0",
           miniUnsettledText: (v) => `미결산 +${v} (마일스톤 미반영)`,
@@ -3003,21 +3144,30 @@
           msCurrDetail: (pulls, remainPearls) => `필요 ${pulls}회 · 남음 ${remainPearls} (초과분 버림)`,
           msFinalDetail: (pulls, remainPearls) => `총 ${pulls}회 · 남음 ${remainPearls} (1회 = 6,800)`,
           msCustomBtn: "직접 입력",
+          msTuneBtn: "랜덤 미세조정",
+          msTuneTitle: "랜덤 수치 미세조정",
+          msTuneDesc: "평균(88pt)과 실제 획득량(70~106pt, 편차 ±18)의 누적 오차를 빠르게 보정합니다.",
+          msTuneCurrLabel: "현재 위치",
+          msTuneNextLabel: "적용 후",
+          msTuneDeltaLabel: "직접 증감 (±)",
+          msTuneCancel: "취소",
+          msTuneApply: "적용",
+          toastMsTuned: (d, r, p) => `포인트 보정 완료 (${d >= 0 ? "+" : ""}${d}pt → ${r}R · ${p}/1,000)`,
           msCustomTitle: "직접 입력으로 마일스톤 생성",
           msCustomDesc: "왼쪽 3개 항목은 기존 주간 통계와 독립적으로 마일스톤을 계산하며, 오른쪽에서 체크한 항목은 이번 주 이미 결산된 진도로 함께 반영됩니다.",
           msMiniWeeklyTitle: "간이 주간 통계 (이번 주 진도)",
           msMwClear: "전체 0",
           msMwStam: (v) => `이번 주 체력 -${v}`,
-          msMwPearl: (v) => `이번 주 鈿寶珠 +${v}`,
+          msMwPearl: (v) => `이번 주 전보주 +${v}`,
           msCustomRoundLabel: "현재 라운드 (1~10)",
-          msCustomPearlLabel: "현재 보유 鈿寶珠",
+          msCustomPearlLabel: "현재 보유 전보주",
           msCustomPtsLabel: "현재 라운드 누적 포인트 (0~999)",
           msCustomCancel: "취소",
           msCustomApply: "마일스톤 생성",
           toastCustomApplied: (r, p, v, s) => s ? `R${r} · ${p}pt 기준 생성 (총 ${v} · 이번 주 ${s} 기결산)` : `R${r} · ${p}pt 기준으로 마일스톤이 생성되었습니다 (총 ${v})`,
           msManualHandover: "이번 주 수동 이관",
           msCurrRewardLabel: (r, name) => `이번 라운드 (${r}R · ${name})까지`,
-          msFinalRewardLabel: "최종 10라운드 (八音竅)까지",
+          msFinalRewardLabel: "최종 10라운드 (공명 구슬)까지",
           msSubDetail: (cur, target, remain) => `${cur} / ${target} · 남음 ${remain}`,
           msCurrPtsLabel: (pts, target) => `${pts} / ${target} pt`,
           msFinalPtsLabel: (r, pts, target) => `${r}R · ${pts} / ${target} pt`,
@@ -3029,11 +3179,11 @@
           thCycle: "주차",
           thCount: "횟수",
           thStam: "체력",
-          thPearl: "이관 鈿寶珠",
-          toastBankUpdated: (v) => `이전 누적 鈿寶珠가 ${v}(으)로 저장되었습니다`,
-          toastHandover: (v) => `이번 주 ${v} 鈿寶珠를 마일스톤으로 이관했습니다`,
+          thPearl: "이관 전보주",
+          toastBankUpdated: (v) => `이전 누적 전보주가 ${v}(으)로 저장되었습니다`,
+          toastHandover: (v) => `이번 주 ${v} 전보주를 마일스톤으로 이관했습니다`,
           toastHandoverEmpty: "이관할 이번 주 획득량이 없습니다",
-          toastAutoHandover: (v) => `월요일 리셋: 지난주 ${v} 鈿寶珠가 마일스톤에 자동 이관되었습니다`,
+          toastAutoHandover: (v) => `월요일 리셋: 지난주 ${v} 전보주가 마일스톤에 자동 이관되었습니다`,
           toastHistoryCleared: "이관 기록을 비웠습니다",
           simInputTitle: "현재 탐보 상태 설정",
           simDailyRate: (v) => `일일 회복 +${v}`,
@@ -3041,17 +3191,17 @@
           simRoundTarget: (name) => `이번 라운드: ${name}`,
           simPtsLabel: "현재 라운드 진행 포인트",
           simPtsRemain: (r) => `남은 포인트 ${r} / 1,000`,
-          simPearlLabel: "현재 보유 鈿寶珠",
+          simPearlLabel: "현재 보유 전보주",
           simSyncBtn: "이번 주 획득량 불러오기",
           simModeLabel: "1회 적립 포인트 기준 (6,800 / 회)",
           simModeMin: "최소 70",
           simModeAvg: "평균 88",
           simModeMax: "최대 106",
-          simRuleNote: "규칙: 1회 투입 시 6,800 鈿寶珠 소모 → 70~106 포인트 획득(기본 평균 88). 1,000 포인트 달성 시 1라운드 완료(초과분 버림 가정). 1~9라운드는 「裊裊之音×1」, 10라운드는 「八音竅×1」 획득 후 초기화됩니다.",
+          simRuleNote: "규칙: 1회 투입 시 6,800 전보주 소모 → 70~106 포인트 획득(기본 평균 88). 1,000 포인트 달성 시 1라운드 완료(초과분 버림 가정). 1~9라운드는 「음의 선율×1」, 10라운드는 「공명 구슬×1」 획득 후 초기화됩니다.",
           nextRewardKicker: (r) => `다음 보상 (${r}라운드)`,
           finalRewardKicker: "10라운드 완주 보상 (총 누적)",
-          rewardNN: "裊裊之音 × 1",
-          rewardBY: "八音竅 × 1",
+          rewardNN: "음의 선율 × 1",
+          rewardBY: "공명 구슬 × 1",
           simCompareTitle: "포인트 기준별 10라운드 비교 (매일 450 체력)",
           ctMode: "기준",
           ctPulls: "회/R",
@@ -3070,9 +3220,9 @@
             if (w > 0) return `${w}주 (${days}일)`;
             return `${d}일`;
           },
-          simSub: (pulls, pearl, stam, waste) => `남은 ${pulls}회 · 필요 ${pearl} 鈿寶珠 (체력 ${stam})${waste > 0 ? ` · 초과버림 ${waste}pt` : ""}`,
+          simSub: (pulls, pearl, stam, waste) => `남은 ${pulls}회 · 필요 ${pearl} 전보주 (체력 ${stam})${waste > 0 ? ` · 초과버림 ${waste}pt` : ""}`,
           simDate: (str) => `예상 ${str}`,
-          toastSyncedPearl: (v) => `이번 주 획득량 ${v} 鈿寶珠 적용됨`,
+          toastSyncedPearl: (v) => `이번 주 획득량 ${v} 전보주 적용됨`,
           filterTodo: (n) => `미완료 (${n})`,
           filterDone: (n) => `완료 (${n})`,
           filterLimit: (l) => `${l}회`,
@@ -3177,6 +3327,15 @@
           msCurrDetail: (pulls, remainPearls) => `還需 ${pulls} 次 · 還差 ${remainPearls}（超出丟棄）`,
           msFinalDetail: (pulls, remainPearls) => `共需 ${pulls} 次 · 還差 ${remainPearls}（6,800/次）`,
           msCustomBtn: "我要自己輸入",
+          msTuneBtn: "隨機數微調",
+          msTuneTitle: "隨機數微調（點數校正）",
+          msTuneDesc: "因預設採用均值 88 點（實際 70~106 點，單次誤差 ±18），可在此快速校正累積誤差。",
+          msTuneCurrLabel: "目前進度",
+          msTuneNextLabel: "調整後",
+          msTuneDeltaLabel: "手動增減 (±)",
+          msTuneCancel: "取消",
+          msTuneApply: "套用",
+          toastMsTuned: (d, r, p) => `已完成微調 (${d >= 0 ? "+" : ""}${d}點 → ${r}R · ${p}/1,000)`,
           msCustomTitle: "手動輸入生成里程碑",
           msCustomDesc: "左側三項獨立於原有每週統計直接計算里程碑基數；右側勾選的項目會同步記為本週已結轉進度，避免重複計算。",
           msMiniWeeklyTitle: "簡易每週統計（同步本週進度）",
@@ -3224,8 +3383,8 @@
           simRuleNote: "規則：每投入 6,800 鈿寶珠獲得 70~106 點進度（預設取均值 88 點）。累計滿 1,000 點計為 1 輪（溢出部分暫按清零捨棄計算）。第 1~9 輪獲得「裊裊之音×1」，第 10 輪獲得「八音竅×1」後重置循環。",
           nextRewardKicker: (r) => `下一輪獎勵 (第 ${r} 輪)`,
           finalRewardKicker: "第 10 輪終極獎勵 (累計)",
-          rewardNN: "裊裊之音 × 1",
-          rewardBY: "八音竅 × 1",
+          rewardNN: "음의 선율 × 1",
+          rewardBY: "공명 구슬 × 1",
           simCompareTitle: "不同均值假設 10 輪對比 (每日 450 體力)",
           ctMode: "假設",
           ctPulls: "次/輪",
@@ -3301,34 +3460,217 @@
           toastAutoReset: "已依週一 05:00（北京時間）自動重置本週進度",
           resetBadge: (d, h, m) => `距下次重置 ${d}天 ${h}小時 ${m}分 (週一05:00)`,
           resetBadgeTitle: "每週一早上 5 點（北京時間，UTC+8）自動重置"
+        },
+        en: {
+          pageTitle: "WWM Weekly Planner",
+          badge: "Offline Local",
+          subtitle: "Sorted by weekly limit asc → stamina cost desc · 20 items / 295 runs",
+          completeAll: "Complete All",
+          completeAllTitle: "Fill all items to weekly limit",
+          resetAll: "Reset All",
+          resetAllTitle: "Reset all progress to 0",
+          filterAll: (n) => `All (${n})`,
+          filterFav: (n) => `★ Favorites (${n})`,
+          favAddTitle: "Add to favorites",
+          favRemoveTitle: "Remove from favorites",
+          toastFavAdded: (name) => `${name} added to favorites`,
+          toastFavRemoved: (name) => `${name} removed from favorites`,
+          emptyFav: "No favorite items yet. Click ★ on any item to add it.",
+          tabWeekly: "Weekly Stats",
+          tabSim: "Treasure Sim",
+          tabMilestone: "Milestones",
+          miniSimTitle: "Treasure Simulator (Mini)",
+          labelMsCurr: (r) => `Current Round (R${r})`,
+          labelMsFinal: "Final Round (R10)",
+          mpBuyBtn: "Monthly Pass",
+          mpUndoBtn: "Undo",
+          mpNoHistory: "No purchases yet",
+          mpLastPrefix: (tStr) => `Last: ${tStr}`,
+          mpHistBtn: (open) => open ? "History ▴" : "History ▾",
+          mpHistTitle: "Monthly Pass History",
+          mpHistCount: (n, total) => `${n}x · +${total}`,
+          mpHistEmpty: "No monthly pass purchases recorded yet.",
+          toastMpBought: (n) => `Monthly Pass added: +1,500 Treasure Beads (${n} total)`,
+          toastMpUndone: "Undid last Monthly Pass purchase (-1,500 Treasure Beads).",
+          customPlanBtn: "My Own Plan",
+          customPlanTip: "When enabled, milestone ETA uses only the full-stack weekly output of your favorited (★) items instead of full daily recovery (450 Stamina). Total favorite stamina cannot exceed the weekly cap (3,150).",
+          customPlanMeta: (st, cap, dp) => `Stamina ${st} / ${cap} · +${dp}/day`,
+          toastCustomPlanEmpty: "No favorites yet. Star (★) items first.",
+          toastCustomPlanOverCap: (st, cap) => `Favorites total ${st} Stamina, exceeding weekly cap (${cap}).`,
+          toastCustomPlanOn: (st, dp) => `My Own Plan ON: favorites only (${st}/3,150 Stamina · +${dp}/day)`,
+          toastCustomPlanOff: "My Own Plan OFF: back to natural recovery (450 Stamina / +2,250/day)",
+          toastCustomPlanFavBlock: (next, cap) => `Adding this item reaches ${next} Stamina, over weekly cap (${cap}).`,
+          toastCustomPlanAutoOff: "Favorites is empty — My Own Plan turned off automatically.",
+          msTotalLabel: "Settled Milestone Base (Point-Based)",
+          msBreakdown: (p, l, s) => `Held Beads ${p} (6,800/pull · leftover ${l})${s ? ` · Settled this wk ${s}` : ""}`,
+          msUnsettledOn: (v) => `Unsettled this week +${v} (excluded)`,
+          msUnsettledOff: "Unsettled this week: 0",
+          miniUnsettledText: (v) => `Unsettled +${v} (excluded)`,
+          miniUnsettledHint: "Settle →",
+          msCurrDetail: (pulls, remainPearls) => `${pulls} pull(s) needed · ${remainPearls} left (excess discarded)`,
+          msFinalDetail: (pulls, remainPearls) => `${pulls} total pull(s) · ${remainPearls} left (6,800/pull)`,
+          msCustomBtn: "Manual Input",
+          msTuneBtn: "Tune Points",
+          msTuneTitle: "Fine-Tune Random Points",
+          msTuneDesc: "Correct drift between the 88pt average and real pulls (70–106pt, ±18 per pull).",
+          msTuneCurrLabel: "Current",
+          msTuneNextLabel: "After",
+          msTuneDeltaLabel: "Delta (±)",
+          msTuneCancel: "Cancel",
+          msTuneApply: "Apply",
+          toastMsTuned: (d, r, p) => `Points adjusted (${d >= 0 ? "+" : ""}${d}pt → R${r} · ${p}/1,000)`,
+          msCustomTitle: "Build Milestone Manually",
+          msCustomDesc: "The 3 fields on the left set your settled milestone directly; items checked on the right are marked as already settled for this week.",
+          msMiniWeeklyTitle: "Mini Weekly Stats (This Week)",
+          msMwClear: "Clear 0",
+          msMwStam: (v) => `Stamina -${v}`,
+          msMwPearl: (v) => `Beads +${v}`,
+          msCustomRoundLabel: "Current Round (1–10)",
+          msCustomPearlLabel: "Held Treasure Beads",
+          msCustomPtsLabel: "Current Round Points (0–999)",
+          msCustomCancel: "Cancel",
+          msCustomApply: "Apply Milestone",
+          toastCustomApplied: (r, p, v, s) => s ? `Set to R${r} · ${p}pt (${v} beads · ${s} settled this wk)` : `Set to R${r} · ${p}pt (${v} beads)`,
+          msManualHandover: "Settle This Week",
+          msCurrRewardLabel: (r, name) => `To R${r} Reward (${name})`,
+          msFinalRewardLabel: "To Round 10 (Harmonic Core)",
+          msSubDetail: (cur, target, remain) => `${cur} / ${target} · ${remain} left`,
+          msCurrPtsLabel: (pts, target) => `${pts} / ${target} pt`,
+          msFinalPtsLabel: (r, pts, target) => `R${r} · ${pts} / ${target} pt`,
+          msRoadmapTitle: "Milestone Rounds 1–10 (Avg 88pt/pull)",
+          msRoadmapSummary: (done, cycle) => `Cycle ${cycle + 1} · ${done}/10 rounds done`,
+          msHistoryTitle: "Weekly Auto / Manual Settlement Log",
+          msClearHistory: "Clear Log",
+          msHistoryEmpty: "No settlement records yet. Logged automatically every Monday reset.",
+          thCycle: "Week",
+          thCount: "Runs",
+          thStam: "Stamina",
+          thPearl: "Settled Beads",
+          toastBankUpdated: (v) => `Previous total updated to ${v}`,
+          toastHandover: (v) => `Settled ${v} Treasure Beads to milestone`,
+          toastHandoverEmpty: "Nothing to settle this week",
+          toastAutoHandover: (v) => `Monday reset: ${v} Treasure Beads auto-settled`,
+          toastHistoryCleared: "Settlement log cleared",
+          simInputTitle: "Current Treasure State",
+          simDailyRate: (v) => `Daily +${v}`,
+          simRoundLabel: "Current Round (1–10)",
+          simRoundTarget: (name) => `Round Reward: ${name}`,
+          simPtsLabel: "Current Round Points",
+          simPtsRemain: (r) => `${r} / 1,000 pt left`,
+          simPearlLabel: "Held Treasure Beads",
+          simSyncBtn: "Import This Week",
+          simModeLabel: "Points per Pull (6,800 / pull)",
+          simModeMin: "Min 70",
+          simModeAvg: "Avg 88",
+          simModeMax: "Max 106",
+          simRuleNote: "Rule: 6,800 Treasure Beads per pull yields 70–106 pts (default avg 88). 1,000 pts clears 1 round (excess discarded). R1–9 grant Lingering Melody ×1; R10 grants Harmonic Core ×1 and resets to R1.",
+          nextRewardKicker: (r) => `Next Reward (Round ${r})`,
+          finalRewardKicker: "Round 10 Grand Reward",
+          rewardNN: "Lingering Melody × 1",
+          rewardBY: "Harmonic Core × 1",
+          simCompareTitle: "10-Round Comparison by Avg Points (450 Stamina/day)",
+          ctMode: "Assumption",
+          ctPulls: "Pulls/Rd",
+          ctPearls: "10-Rd Total",
+          ctDays: "Est. Time",
+          roadmapTitle: "Rounds 1–10 Reward Roadmap",
+          roadmapSummary: (pulls, wasted) => `${pulls} pulls/rd · ~${wasted}pt wasted/rd`,
+          stDone: "Done",
+          stCurr: "Active",
+          stWait: "Pending",
+          duration: (days) => {
+            if (days <= 0) return "Ready now!";
+            const w = Math.floor(days / 7);
+            const d = days % 7;
+            if (w > 0 && d > 0) return `${w}w ${d}d (${days}d)`;
+            if (w > 0) return `${w}w (${days}d)`;
+            return `${d}d`;
+          },
+          simSub: (pulls, pearl, stam, waste) => `${pulls} pull(s) · ${pearl} Beads (${stam} Stamina)${waste > 0 ? ` · ~${waste}pt waste` : ""}`,
+          simDate: (str) => `Est. ${str}`,
+          toastSyncedPearl: (v) => `Imported ${v} Treasure Beads from this week`,
+          filterTodo: (n) => `Remaining (${n})`,
+          filterDone: (n) => `Done (${n})`,
+          filterLimit: (l) => `${l}x`,
+          sortHint: "Scroll wheel on counter for ±1",
+          summaryTitle: "Weekly Stamina Plan",
+          ratioBadge: "Cost : Gain = 1 : 5",
+          labelItems: "Completed · Total Runs",
+          itemsVal: (d, t) => `${d} / ${t} items`,
+          countsVal: (c, t) => `${c} / ${t} runs`,
+          capRatio: (p, max) => `Total capacity ${max} (${p}% used)`,
+          labelCost: "Weekly Natural Stamina",
+          totalCost: (v, c) => c > 0 ? `Base ${fmt(WEEKLY_STAMINA_BUDGET)} + Carry ${fmt(c)} = ${v}` : `${DAILY_STAMINA}/day × ${WEEKLY_DAYS}d = ${v}`,
+          carryTitle: "Last Week Leftover Stamina",
+          carryNote: "Click a range to add its max value to this week's stamina budget.",
+          remainCost: (v) => `${v} left`,
+          overCost: (v) => `Over +${v}`,
+          statusUnder: (v) => `${v} Stamina remaining`,
+          statusExact: "Exact match with weekly recovery!",
+          statusOver: (v) => `+${v} Stamina over natural recovery`,
+          daysEq: (d) => `≈ ${d} days of recovery`,
+          capNote: `Stamina cap ${fmt(STAMINA_CAP)} (~${CAP_OVERFLOW_DAYS}d to overflow)`,
+          labelGain: "Projected Beads",
+          totalGain: (v) => `Recovery target +${v}`,
+          remainGain: (v) => `${v} to target`,
+          overGain: (v) => `Over target +${v}`,
+          groupTitle: "Breakdown by Limit",
+          thGroup: "Group",
+          thProgress: "Progress",
+          thCost: "Cost",
+          thGain: "Gain",
+          groupRow: (l) => `${l}x / wk`,
+          groupHeader: (l, d, t) => `${l}x / wk activities (${d}/${t} done)`,
+          groupMeta: (c, m, cost, gain) => `${c}/${m} runs · Max -${cost} / +${gain}`,
+          limitTag: (l) => `${l}/wk`,
+          costPill: (c) => `Stamina -${c}`,
+          gainPill: (g) => `Gain +${g}`,
+          subtotal: (sc, sg, mc, mg) => `Now -${sc} / +${sg} (Max -${mc} / +${mg})`,
+          maxBtn: "Max",
+          maxTitle: (l) => `Fill to ${l}`,
+          stepperTitle: "Scroll wheel or −/+ to adjust",
+          resetTitle: (name) => `Reset ${name}`,
+          empty: "No items match this filter.",
+          helpHtml: `<strong>Tips</strong><br />• Click card: toggle done / undone<br />• <strong>Max</strong>: fill straight to weekly limit<br />• <strong>− / +</strong> or <strong>mouse wheel</strong>: adjust by ±1<br />• <strong>Reset</strong>: reset single item (auto-saved)`,
+          modalTitle: "Reset All",
+          modalDesc: "Reset all item counts to 0?",
+          modalCancel: "Cancel",
+          modalConfirm: "Confirm Reset",
+          toastMax: (name, l) => `${name} filled ${l}/${l}`,
+          toastReset: (name) => `${name} reset`,
+          toastCompleteAll: "All items marked complete",
+          toastResetAll: "All items reset",
+          toastAutoReset: "Auto-reset for new week (Mon 05:00 UTC+8)",
+          resetBadge: (d, h, m) => `Resets in ${d}d ${h}h ${m}m (Mon 05:00 UTC+8)`,
+          resetBadgeTitle: "Resets every Monday at 05:00 UTC+8"
         }
       };
 
       // 정렬 기준: 매주 횟수 오름차순 -> 횟수당 체력 소모 내림차순
       const CONTENT_ITEMS = [
-        { id: "yaoyu",       cn: "默玉",     ko: "묵옥",     limit: 1,  cost: 200, gain: 1000 },
-        { id: "xiajing",     cn: "俠境",     ko: "협경",     limit: 1,  cost: 150, gain: 750  },
-        { id: "xinli",       cn: "心力",     ko: "심력",     limit: 1,  cost: 100, gain: 500  },
+        { id: "yaoyu",       cn: "默玉",     ko: "옥어패",   en: "Jade Fish",          limit: 1,  cost: 200, gain: 1000 },
+        { id: "xiajing",     cn: "俠境",     ko: "협경",     en: "Hero's Realm",      limit: 1,  cost: 150, gain: 750  },
+        { id: "xinli",       cn: "心力",     ko: "심력",     en: "Energy",             limit: 1,  cost: 100, gain: 500  },
 
-        { id: "lianji",      cn: "聯機",     ko: "연기",     limit: 10, cost: 42,  gain: 210  },
+        { id: "lianji",      cn: "聯機",     ko: "협동",     en: "Co-op",              limit: 10, cost: 42,  gain: 210  },
 
-        { id: "baoxiang",    cn: "寶箱",     ko: "보물상자", limit: 12, cost: 35,  gain: 175  },
-        { id: "xiqiao",      cn: "蹊蹺",     ko: "계교",     limit: 12, cost: 35,  gain: 175  },
-        { id: "miaomiaomiao",cn: "妙妙喵",   ko: "묘묘묘",   limit: 12, cost: 35,  gain: 175  },
-        { id: "shilian",     cn: "試煉",     ko: "시련",     limit: 12, cost: 35,  gain: 175  },
-        { id: "zhige",       cn: "止戈",     ko: "지과",     limit: 12, cost: 35,  gain: 175  },
-        { id: "taipingwumu", cn: "太平武墓", ko: "태평무묘", limit: 12, cost: 35,  gain: 175  },
-        { id: "jianghuxing", cn: "江湖行",   ko: "강호행",   limit: 12, cost: 35,  gain: 175  },
-        { id: "zhibing",     cn: "治病",     ko: "치병",     limit: 12, cost: 35,  gain: 175  },
-        { id: "fujingxing",  cn: "浮景行舟", ko: "부경행주", limit: 12, cost: 35,  gain: 175  },
-        { id: "caiji",       cn: "採集",     ko: "채집",     limit: 12, cost: 20,  gain: 100  },
-        { id: "qingjiao",    cn: "清剿",     ko: "청초",     limit: 12, cost: 20,  gain: 100  },
+        { id: "baoxiang",    cn: "寶箱",     ko: "보물상자", en: "Treasure Chests",    limit: 12, cost: 35,  gain: 175  },
+        { id: "xiqiao",      cn: "蹊蹺",     ko: "묘물",     en: "Oddities",           limit: 12, cost: 35,  gain: 175  },
+        { id: "miaomiaomiao",cn: "妙妙喵",   ko: "묘묘냥이", en: "Meow Meow",          limit: 12, cost: 35,  gain: 175  },
+        { id: "shilian",     cn: "試煉",     ko: "시련",     en: "Trials",             limit: 12, cost: 35,  gain: 175  },
+        { id: "zhige",       cn: "止戈",     ko: "지과",     en: "Arena",              limit: 12, cost: 35,  gain: 175  },
+        { id: "taipingwumu", cn: "太平武墓", ko: "태평무묘", en: "Taiping Mausoleum",  limit: 12, cost: 35,  gain: 175  },
+        { id: "jianghuxing", cn: "江湖行",   ko: "강호행",   en: "Wandering Paths",     limit: 12, cost: 35,  gain: 175  },
+        { id: "zhibing",     cn: "治病",     ko: "치료",     en: "Healing",            limit: 12, cost: 35,  gain: 175  },
+        { id: "fujingxing",  cn: "浮景行舟", ko: "부경행주", en: "Mirage Boat",        limit: 12, cost: 35,  gain: 175  },
+        { id: "caiji",       cn: "採集",     ko: "채집",     en: "Gathering",          limit: 12, cost: 20,  gain: 100  },
+        { id: "qingjiao",    cn: "清剿",     ko: "소탕",     en: "Purge",      limit: 12, cost: 20,  gain: 100  },
 
-        { id: "duchenxu",    cn: "渡塵墟",   ko: "도진허",   limit: 30, cost: 48,  gain: 240  },
-        { id: "jianghuyi",   cn: "江湖弈",   ko: "강호혁",   limit: 30, cost: 48,  gain: 240  },
-        { id: "damaqi",      cn: "打馬棋",   ko: "타마기",   limit: 30, cost: 48,  gain: 240  },
-        { id: "juezhanglin", cn: "覺障林",   ko: "각장림",   limit: 30, cost: 48,  gain: 240  },
-        { id: "cangfengzhi", cn: "藏鋒志",   ko: "장봉지",   limit: 30, cost: 48,  gain: 240  }
+        { id: "duchenxu",    cn: "渡塵墟",   ko: "도진허",   en: "Transdust Ruins",         limit: 30, cost: 48,  gain: 240  },
+        { id: "jianghuyi",   cn: "江湖弈",   ko: "연토체스", en: "Jianghu Tactics",      limit: 30, cost: 48,  gain: 240  },
+        { id: "damaqi",      cn: "打馬棋",   ko: "연운마블", en: "Horse Racing Chess",       limit: 30, cost: 48,  gain: 240  },
+        { id: "juezhanglin", cn: "覺障林",   ko: "각장림",   en: "Perception Forest",  limit: 30, cost: 48,  gain: 240  },
+        { id: "cangfengzhi", cn: "藏鋒志",   ko: "장봉지",   en: "Sheathbound",       limit: 30, cost: 48,  gain: 240  }
       ];
 
       // 정렬 보장
@@ -3743,16 +4085,19 @@
         if (navigator.language) candidates.push(navigator.language);
         if (navigator.userLanguage) candidates.push(navigator.userLanguage);
         for (const code of candidates) {
-          if (typeof code === "string" && code.toLowerCase().startsWith("zh")) return "zh";
-          if (typeof code === "string" && code.toLowerCase().startsWith("ko")) return "ko";
+          if (typeof code !== "string") continue;
+          const lc = code.toLowerCase();
+          if (lc.startsWith("zh")) return "zh";
+          if (lc.startsWith("ko")) return "ko";
+          if (lc.startsWith("en")) return "en";
         }
-        return "ko";
+        return "en";
       }
 
       function loadLang() {
         try {
           const saved = localStorage.getItem(LANG_KEY);
-          if (saved === "zh" || saved === "ko") return saved;
+          if (saved === "zh" || saved === "ko" || saved === "en") return saved;
         } catch (err) {}
         return detectSystemLang();
       }
@@ -3768,7 +4113,9 @@
       }
 
       function itemLabel(it) {
-        return lang === "zh" ? it.cn : it.ko;
+        if (lang === "zh") return it.cn;
+        if (lang === "en") return it.en;
+        return it.ko;
       }
 
       function loadState() {
@@ -3917,7 +4264,7 @@
 
       function renderStaticText() {
         const L = t();
-        document.documentElement.lang = lang === "zh" ? "zh-CN" : "ko";
+        document.documentElement.lang = lang === "zh" ? "zh-Hant" : (lang === "en" ? "en" : "ko");
         document.title = L.pageTitle;
         document.getElementById("appTitle").textContent = L.pageTitle;
         document.getElementById("appBadge").textContent = L.badge;
@@ -4039,8 +4386,7 @@
 
                 <div class="item-main">
                   <div class="item-title-row">
-                    <span class="item-cn">${it.cn}</span>
-                    ${lang === "ko" ? `<span class="item-ko">${it.ko}</span>` : ""}
+                    <span class="item-cn">${itemLabel(it)}</span>
                     <span class="limit-tag">${L.limitTag(it.limit)}</span>
                   </div>
                   <div class="item-stats-row">
@@ -4209,7 +4555,7 @@
         const grid = document.getElementById("carryoverGrid");
         const zeroBtn = document.getElementById("carryZeroBtn");
         if (zeroBtn) {
-          zeroBtn.textContent = lang === "zh" ? "歸零" : "초기화";
+          zeroBtn.textContent = lang === "zh" ? "歸零" : (lang === "en" ? "Reset" : "초기화");
           zeroBtn.classList.toggle("active", carryover === 0);
         }
         if (!grid) return;
@@ -4368,6 +4714,7 @@
             timeStr = cumDays <= 0 ? L.duration(0) : L.duration(cumDays);
             detail = `${pulls}회 · ${fmt(pulls * PULL_COST)}`;
             if (lang === "zh") detail = `${pulls}次 · ${fmt(pulls * PULL_COST)}`;
+            else if (lang === "en") detail = `${pulls} pulls · ${fmt(pulls * PULL_COST)}`;
           }
 
           rmHtml += `
@@ -4427,6 +4774,7 @@
           uText.textContent = L.msUnsettledOff;
         }
         document.getElementById("btnMsCustomInput").textContent = L.msCustomBtn;
+        document.getElementById("btnMsTunePts").textContent = L.msTuneBtn;
         document.getElementById("btnMsManualHandover").textContent = L.msManualHandover;
         document.getElementById("msCustomTitle").textContent = L.msCustomTitle;
         document.getElementById("msCustomDesc").textContent = L.msCustomDesc;
@@ -4465,8 +4813,8 @@
           const rRemain = isDone ? 0 : Math.max(0, rPullsNeed * PULL_COST - ms.leftoverPearls);
           const rDays = Math.ceil(rRemain / ms.effectiveDailyPearl);
           const cls = ["ms-card", rFinal ? "final" : "", isDone ? "done" : "", isCurr ? "current" : ""].filter(Boolean).join(" ");
-          const timeText = isDone ? L.stDone : (rDays <= 0 ? L.duration(0) : (lang === "zh" ? `${Math.floor(rDays/7)}週${rDays%7}天` : `${Math.floor(rDays/7)}주 ${rDays%7}일`));
-          const detail = isDone ? `1,000 / 1,000` : (lang === "zh" ? `差 ${fmt(rRemain)} (${rPullsNeed}次)` : `${fmt(rRemain)} (${rPullsNeed}회)`);
+          const timeText = isDone ? L.stDone : (rDays <= 0 ? L.duration(0) : (lang === "zh" ? `${Math.floor(rDays/7)}週${rDays%7}天` : (lang === "en" ? `${Math.floor(rDays/7)}w ${rDays%7}d` : `${Math.floor(rDays/7)}주 ${rDays%7}일`)));
+          const detail = isDone ? `1,000 / 1,000` : (lang === "zh" ? `差 ${fmt(rRemain)} (${rPullsNeed}次)` : (lang === "en" ? `${fmt(rRemain)} (${rPullsNeed}x)` : `${fmt(rRemain)} (${rPullsNeed}회)`));
           const headLabel = r < 10 ? `0${r}` : `${r}`;
           const headSuffix = lang === "zh" ? "輪" : "R";
           const checkBadge = isDone
@@ -4761,7 +5109,7 @@
           const isDone = cur >= it.limit;
           totStam += cur * it.cost;
           totPearl += cur * it.gain;
-          const title = lang === "zh" ? it.cn : `${it.cn} ${it.ko}`;
+          const title = itemLabel(it);
           return `
             <div class="ms-mw-row ${isDone ? "done" : ""}" data-mw-id="${it.id}">
               <div class="ms-mw-name" data-mw-action="toggle" data-mw-id="${it.id}">
@@ -4785,6 +5133,79 @@
         document.getElementById("msMwStam").textContent = L.msMwStam(fmt(totStam));
         document.getElementById("msMwPearl").textContent = L.msMwPearl(fmt(totPearl));
       }
+
+
+      // Random variance fine-tuning modal (隨機數微調)
+      const msTuneModal = document.getElementById("msTuneModal");
+      const msTuneDeltaInput = document.getElementById("msTuneDeltaInput");
+
+      function computeTunedState(baseRound, basePts, delta) {
+        let r = Math.max(1, Math.min(TOTAL_ROUNDS, Math.round(baseRound || 1)));
+        let p = Math.max(0, Math.min(ROUND_TARGET_PTS - 1, Math.round(basePts || 0))) + Math.round(delta || 0);
+        if (p >= ROUND_TARGET_PTS) {
+          p = 0; // excess discarded, start next round at 0/1000
+          r = r >= TOTAL_ROUNDS ? 1 : r + 1;
+        } else if (p < 0) {
+          p = 0;
+        }
+        return { round: r, pts: p };
+      }
+
+      function renderTunePreview() {
+        const L = t();
+        const baseR = Math.max(1, Math.min(TOTAL_ROUNDS, Math.round(milestone.round || 1)));
+        const baseP = Math.max(0, Math.min(ROUND_TARGET_PTS - 1, Math.round(milestone.pts || 0)));
+        const delta = Math.round(Number(msTuneDeltaInput.value) || 0);
+        const next = computeTunedState(baseR, baseP, delta);
+        document.getElementById("msTuneTitle").textContent = L.msTuneTitle;
+        document.getElementById("msTuneDesc").textContent = L.msTuneDesc;
+        document.getElementById("msTuneCurrLabel").textContent = L.msTuneCurrLabel;
+        document.getElementById("msTuneNextLabel").textContent = L.msTuneNextLabel;
+        document.getElementById("msTuneDeltaLabel").textContent = L.msTuneDeltaLabel;
+        document.getElementById("msTuneCancel").textContent = L.msTuneCancel;
+        document.getElementById("msTuneApply").textContent = L.msTuneApply;
+        document.getElementById("msTuneCurrVal").textContent = `${baseR}R · ${fmt(baseP)} / 1,000`;
+        document.getElementById("msTuneNextVal").textContent = `${next.round}R · ${fmt(next.pts)} / 1,000`;
+      }
+
+      document.getElementById("btnMsTunePts").addEventListener("click", () => {
+        msTuneDeltaInput.value = 0;
+        renderTunePreview();
+        msTuneModal.classList.add("open");
+      });
+
+      document.getElementById("msTuneGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tune-delta]");
+        if (!btn) return;
+        const step = Number(btn.dataset.tuneDelta) || 0;
+        msTuneDeltaInput.value = Math.round(Number(msTuneDeltaInput.value) || 0) + step;
+        renderTunePreview();
+      });
+
+      msTuneDeltaInput.addEventListener("input", renderTunePreview);
+
+      document.getElementById("msTuneResetDelta").addEventListener("click", () => {
+        msTuneDeltaInput.value = 0;
+        renderTunePreview();
+      });
+
+      document.getElementById("msTuneCancel").addEventListener("click", () => {
+        msTuneModal.classList.remove("open");
+      });
+      msTuneModal.addEventListener("click", (e) => {
+        if (e.target === msTuneModal) msTuneModal.classList.remove("open");
+      });
+
+      document.getElementById("msTuneApply").addEventListener("click", () => {
+        const delta = Math.round(Number(msTuneDeltaInput.value) || 0);
+        const next = computeTunedState(milestone.round, milestone.pts, delta);
+        milestone.round = next.round;
+        milestone.pts = next.pts;
+        saveMilestone();
+        msTuneModal.classList.remove("open");
+        renderAll();
+        showToast(t().toastMsTuned(delta, next.round, fmt(next.pts)));
+      });
 
       document.getElementById("btnMsCustomInput").addEventListener("click", () => {
         document.getElementById("msCustomRound").value = Math.max(1, Math.min(TOTAL_ROUNDS, Math.round(milestone.round || 1)));
@@ -4937,7 +5358,7 @@
       document.querySelectorAll(".lang-btn[data-lang]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const next = btn.dataset.lang;
-          if (next !== "ko" && next !== "zh") return;
+          if (next !== "ko" && next !== "zh" && next !== "en") return;
           if (lang === next) return;
           lang = next;
           saveLang(lang);
